@@ -38,6 +38,7 @@
 namespace mars {
 namespace xlog {
 void log_formater(const XLoggerInfo* _info, const char* _logbody, PtrBuffer& _log) {
+#if !TARGET_OS_IOS
     static const char* levelStrings[] = {
         "V",
         "D",  // debug
@@ -72,8 +73,10 @@ void log_formater(const XLoggerInfo* _info, const char* _logbody, PtrBuffer& _lo
         assert(false);
         return;
     }
+#endif
 
     if (NULL != _info) {
+#if !TARGET_OS_IOS
         const char* filename = ExtractFileName(_info->filename);
 
 #if _WIN32
@@ -141,6 +144,10 @@ void log_formater(const XLoggerInfo* _info, const char* _logbody, PtrBuffer& _lo
                            filename,
                            _info->line,
                            strFuncName);
+#else
+        int ret = 0;
+#endif
+
 
         assert(0 <= ret);
         _log.Length(_log.Pos() + ret, _log.Length() + ret);
