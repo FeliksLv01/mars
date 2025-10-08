@@ -1,4 +1,5 @@
 #pragma once
+#ifndef MARS_XLOG_ONLY
 #include <cstdlib>
 #include <iterator>
 #include <utility>
@@ -20,3 +21,4 @@ void random_shuffle(RandomAccessIterator first, RandomAccessIterator last) {
 
 }  // namespace comm
 }  // namespace mars
+#endif

@@ -30,7 +30,9 @@
 #include <locale>
 
 #include "comm/xlogger/xlogger.h"
+#ifndef MARS_XLOG_ONLY
 #include "openssl/md5.h"
+#endif
 
 #ifdef WIN32
 #define snprintf _snprintf
@@ -329,6 +331,7 @@ size_t ci_find_substr(const std::string& str, const std::string& sub, size_t pos
         return std::string::npos;  // not found
 }
 
+#ifndef MARS_XLOG_ONLY
 std::string BufferMD5(const std::string &buf) {
     return BufferMD5(buf.data(), buf.size());
 }
@@ -338,6 +341,7 @@ std::string BufferMD5(const void* buffer, size_t size) {
     MD5(static_cast<const unsigned char*>(buffer), static_cast<unsigned int>(size), md5);
     return strutil::MD5DigestToBase16(md5);
 }
+#endif
 
 std::string MD5DigestToBase16(const uint8_t digest[16]) {
     return DigestToBase16(&digest[0], 16);

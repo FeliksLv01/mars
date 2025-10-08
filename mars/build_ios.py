@@ -13,6 +13,8 @@ INSTALL_PATH = BUILD_OUT_PATH + '/iOS.out'
 
 IOS_BUILD_SIMULATOR_CMD = 'cmake ../.. -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=../../ios.toolchain.cmake -DPLATFORM=SIMULATOR -DENABLE_ARC=0 -DENABLE_BITCODE=0 -DENABLE_VISIBILITY=1 && make -j8 && make install'
 IOS_BUILD_OS_CMD = 'cmake ../.. -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=../../ios.toolchain.cmake -DPLATFORM=OS -DENABLE_ARC=0 -DENABLE_BITCODE=0 -DENABLE_VISIBILITY=1 && make -j8 && make install'
+IOS_BUILD_SIMULATOR_XLOG_CMD = 'cmake ../.. -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=../../ios.toolchain.cmake -DPLATFORM=SIMULATOR -DENABLE_ARC=0 -DENABLE_BITCODE=0 -DENABLE_VISIBILITY=1 -DMARS_XLOG_ONLY=1 && make -j8 && make install'
+IOS_BUILD_OS_XLOG_CMD = 'cmake ../.. -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=../../ios.toolchain.cmake -DPLATFORM=OS -DENABLE_ARC=0 -DENABLE_BITCODE=0 -DENABLE_VISIBILITY=1 -DMARS_XLOG_ONLY=1 && make -j8 && make install'
 
 GEN_IOS_OS_PROJ = 'cmake ../.. -G Xcode -DCMAKE_TOOLCHAIN_FILE=../../ios.toolchain.cmake -DPLATFORM=OS -DIOS_ARCH="arm64" -DENABLE_ARC=0 -DENABLE_BITCODE=0 -DENABLE_VISIBILITY=1'
 OPEN_SSL_ARCHS = ['x86_64', 'arm64']
@@ -81,7 +83,7 @@ def build_ios_xlog(tag=''):
     clean(BUILD_OUT_PATH)
     os.chdir(BUILD_OUT_PATH)
     
-    ret = os.system(IOS_BUILD_OS_CMD)
+    ret = os.system(IOS_BUILD_OS_XLOG_CMD)
     os.chdir(SCRIPT_PATH)
     if ret != 0:
         print('!!!!!!!!!!!build os fail!!!!!!!!!!!!!!!')
@@ -97,7 +99,7 @@ def build_ios_xlog(tag=''):
 
     clean(BUILD_OUT_PATH)
     os.chdir(BUILD_OUT_PATH)
-    ret = os.system(IOS_BUILD_SIMULATOR_CMD)
+    ret = os.system(IOS_BUILD_SIMULATOR_XLOG_CMD)
     os.chdir(SCRIPT_PATH)
     if ret != 0:
         print('!!!!!!!!!!!build simulator fail!!!!!!!!!!!!!!!')
