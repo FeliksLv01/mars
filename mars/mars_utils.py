@@ -294,13 +294,60 @@ def make_static_framework(src_lib, dst_framework, header_file_mappings, header_f
         shutil.rmtree(dst_framework)
 
     os.makedirs(dst_framework)
-    shutil.copy(src_lib, dst_framework)
+    
+    # Extract framework name from path (e.g., mars.framework -> mars)
+    framework_name = os.path.basename(dst_framework)
+    if framework_name.endswith('.framework'):
+        framework_name = framework_name[:-10]  # Remove .framework extension
+    
+    # Copy library file with correct framework name
+    dst_lib_path = os.path.join(dst_framework, framework_name)
+    shutil.copy(src_lib, dst_lib_path)
 
     framework_path = dst_framework + '/Headers'
     for (src, dst) in header_file_mappings.items():
         copy_file(os.path.join(header_files_src_base, src),
                   os.path.join(framework_path, dst, src[src.rfind("/") + 1:]))
 
+    return True
+
+
+def make_xcframework(os_lib, simulator_lib, dst_xcframework, header_file_mappings, header_files_src_base='./'):
+    """
+    Create an XCFramework from separate iOS device and simulator libraries
+    """
+    if os.path.exists(dst_xcframework):
+        shutil.rmtree(dst_xcframework)
+    
+    # Create temporary framework directories for device and simulator
+    temp_dir = dst_xcframework + '_temp'
+    if os.path.exists(temp_dir):
+        shutil.rmtree(temp_dir)
+    os.makedirs(temp_dir)
+    
+    # Both frameworks should have the same name (mars.framework)
+    device_framework = temp_dir + '/device/mars.framework'
+    simulator_framework = temp_dir + '/simulator/mars.framework'
+    
+    # Create device framework
+    make_static_framework(os_lib, device_framework, header_file_mappings, header_files_src_base)
+    
+    # Create simulator framework  
+    make_static_framework(simulator_lib, simulator_framework, header_file_mappings, header_files_src_base)
+    
+    # Use xcodebuild to create xcframework
+    xcframework_cmd = f'xcodebuild -create-xcframework -framework {device_framework} -framework {simulator_framework} -output {dst_xcframework}'
+    
+    ret = os.system(xcframework_cmd)
+    
+    # Clean up temporary directory
+    if os.path.exists(temp_dir):
+        shutil.rmtree(temp_dir)
+    
+    if ret != 0:
+        print(f'!!!!!!!!!!!create xcframework fail: {xcframework_cmd}!!!!!!!!!!!!!!!')
+        return False
+    
     return True
 
 
